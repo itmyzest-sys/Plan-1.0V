@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Pro — Ultimate Task Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-card: rgba(15, 15, 20, 0.6);
+            --bg-glass: rgba(255, 255, 255, 0.03);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #606060;
+            --accent-circuit: #b185ff;
+            --accent-math: #8b5cf6;
+            --accent-repair: #f472b6;
+            --accent-gym: #34d399;
+            --accent-plc: #60a5fa;
+            --accent-break: #fbbf24;
+            --accent-meal: #fb923c;
+            --accent-sleep: #818cf8;
+            --glow-circuit: rgba(177, 133, 255, 0.4);
+            --glow-math: rgba(139, 92, 246, 0.4);
+            --glow-repair: rgba(244, 114, 182, 0.4);
+            --glow-gym: rgba(52, 211, 153, 0.4);
+            --glow-plc: rgba(96, 165, 250, 0.4);
+            --success: #10b981;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-circuit);
+            top: -100px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-math);
+            bottom: -50px;
+            left: -50px;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--accent-repair);
+            top: 50%;
+            left: 50%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -50px) scale(1.1); }
+            50% { transform: translate(-30px, 30px) scale(0.9); }
+            75% { transform: translate(40px, 20px) scale(1.05); }
+        }
+
+        /* Particle System */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: particleFloat 15s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 0;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            position: relative;
+            overflow: hidden;
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(102, 126, 234, 0.8); }
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .logo-text h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 15px 25px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 40px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 8px;
+            position: relative;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 30px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-1);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            color: var(--text-primary);
+            background: var(--gradient-1);
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Day Navigator */
+        .day-navigator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            border: 1px solid var(--border-glass);
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-1);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            border-color: transparent;
+        }
+
+        .nav-btn:hover:not(:disabled)::before {
+            opacity: 1;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .day-info {
+            text-align: center;
+        }
+
+        .day-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .day-date {
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+        }
+
+        .day-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+        }
+
+        .day-type.sat-mon { background: rgba(96, 165, 250, 0.2); color: #60a5fa; }
+        .day-type.tue-thu { background: rgba(244, 114, 182, 0.2); color: #f472b6; }
+        .day-type.wed-fri { background: rgba(52, 211, 153, 0.2); color: #34d399; }
+        .day-type.sun { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+
+        /* Progress Ring */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .progress-ring {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .progress-ring svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 6;
+        }
+
+        .progress-ring .bg {
+            stroke: var(--border-glass);
+        }
+
+        .progress-ring .progress {
+            stroke: url(#gradient);
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease-in-out;
+        }
+
+        .progress-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* Tasks Grid */
+        .tasks-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .task-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .task-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--task-color);
+            opacity: 0.7;
+            transition: width 0.3s;
+        }
+
+        .task-card:hover::before {
+            width: 6px;
+        }
+
+        .task-card:hover {
+            transform: translateX(10px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .task-card.completed {
+            opacity: 0.5;
+        }
+
+        .task-card.completed .task-check {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .task-card.completed .task-check svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .task-check {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 2px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .task-check:hover {
+            border-color: var(--task-color);
+            box-shadow: 0 0 20px var(--task-glow);
+        }
+
+        .task-check svg {
+            width: 16px;
+            height: 16px;
+            color: white;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .task-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-secondary);
+            min-width: 140px;
+            padding: 8px 12px;
+            background: var(--bg-glass);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .task-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--task-color);
+        }
+
+        .task-category svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .task-duration {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .task-card:hover .task-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--border-glass);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-glass);
+            color: var(--text-primary);
+            border-color: var(--task-color);
+        }
+
+        /* Complete All Button */
+        .complete-all-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .complete-all-btn {
+            padding: 16px 40px;
+            background: var(--gradient-1);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .complete-all-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .complete-all-btn:hover::before {
+            left: 100%;
+        }
+
+        .complete-all-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Category Breakdown */
+        .category-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .category-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--cat-color);
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cat-color);
+        }
+
+        .category-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .category-progress {
+            height: 6px;
+            background: var(--bg-glass);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .category-progress-bar {
+            height: 100%;
+            background: var(--cat-color);
+            border-radius: 3px;
+            transition: width 1s ease-in-out;
+        }
+
+        .category-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Streak Counter */
+        .streak-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+        }
+
+        .streak-badge {
+            background: var(--gradient-2);
+            padding: 15px 25px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 40px rgba(240, 147, 251, 0.4);
+            animation: streakPulse 2s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .streak-badge:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes streakPulse {
+            0%, 100% { box-shadow: 0 10px 40px rgba(240, 147, 251, 0.4); }
+            50% { box-shadow: 0 10px 60px rgba(240, 147, 251, 0.6); }
+        }
+
+        .streak-fire {
+            font-size: 24px;
+            animation: fireFlicker 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes fireFlicker {
+            0% { transform: scale(1) rotate(-5deg); }
+            100% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        .streak-count {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .streak-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, rgba(20, 20, 30, 0.95) 0%, rgba(10, 10, 15, 0.98) 100%);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border-glass);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-glass);
+            color: var(--text-primary);
+        }
+
+        .modal-header {
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .modal-time {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .modal-body {
+            margin-bottom: 30px;
+        }
+
+        .modal-detail {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: var(--bg-glass);
+            border-radius: 12px;
+        }
+
+        .modal-detail-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--task-color);
+            flex-shrink: 0;
+        }
+
+        .modal-detail-content h4 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .modal-detail-content p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-btn-primary {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .modal-btn-secondary {
+            background: var(--bg-glass);
+            color: var(--text-primary);
+            border: 1px solid var(--border-glass);
+        }
+
+        .modal-btn-secondary:hover {
+            background: var(--border-glass);
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .scale-in {
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--gradient-1);
+            animation: confettiFall 3s linear forwards;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .header-stats {
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+
+            .nav-tab {
+                flex: 1 1 calc(50% - 5px);
+            }
+
+            .day-navigator {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .task-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .task-time {
+                width: 100%;
+            }
+
+            .task-actions {
+                opacity: 1;
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .streak-container {
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+
+        /* View Sections */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Overview Dashboard */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .overview-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .overview-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .overview-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .overview-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .overview-value {
+            font-size: 48px;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .overview-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* Timeline View */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: var(--border-glass);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding-left: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -36px;
+            top: 5px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--task-color);
+            border: 3px solid var(--bg-primary);
+        }
+
+        .timeline-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .timeline-content {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 15px;
+            transition: all 0.3s;
+        }
+
+        .timeline-content:hover {
+            border-color: var(--task-color);
+            transform: translateX(5px);
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-glass);
+            border-top-color: var(--accent-circuit);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div class="bg-grid"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                <div class="logo-text">
+                    <h1>Schedule Pro</h1>
+                    <p>Ultimate Task Management System</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTasks">0</div>
+                    <div class="stat-label">Total Tasks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completedTasks">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completionRate">0%</div>
+                    <div class="stat-label">Progress</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-view="overview">📊 Overview</button>
+            <button class="nav-tab" data-view="today">📅 Today's Schedule</button>
+            <button class="nav-tab" data-view="alldays">📋 All Days</button>
+            <button class="nav-tab" data-view="progress">📈 Progress</button>
+        </nav>
+
+        <!-- Overview View -->
+        <section id="overview" class="view-section active">
+            <div class="overview-grid">
+                <div class="overview-card">
+                    <div class="overview-card-content">
+                        <div class="overview-title">Total Days</div>
+                        <div class="overview-value" id="overviewDays">24</div>
+                        <div class="overview-subtitle">Complete schedule span</div>
+                    </div>
+                </div>
+                <div class="overview-card">
+                    <div class="overview-card-content">
+                        <div class="overview-title">Current Day</div>
+                        <div class="overview-value" id="overviewCurrentDay">2</div>
+                        <div class="overview-subtitle">Active schedule day</div>
+                    </div>
+                </div>
+                <div class="overview-card">
+                    <div class="overview-card-content">
+                        <div class="overview-title">Tasks Today</div>
+                        <div class="overview-value" id="overviewTasksToday">0</div>
+                        <div class="overview-subtitle">Scheduled activities</div>
+                    </div>
+                </div>
+                <div class="overview-card">
+                    <div class="overview-card-content">
+                        <div class="overview-title">Study Hours</div>
+                        <div class="overview-value" id="overviewStudyHours">0h</div>
+                        <div class="overview-subtitle">Today's learning time</div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 20px; font-size: 20px;">Quick Category Breakdown</h2>
+            <div class="category-breakdown" id="overviewCategories"></div>
+        </section>
+
+        <!-- Today's Schedule View -->
+        <section id="today" class="view-section">
+            <!-- Day Navigator -->
+            <div class="day-navigator">
+                <button class="nav-btn" id="prevDay" onclick="navigateDay(-1)">←</button>
+                <div class="day-info">
+                    <div class="day-title" id="currentDayTitle">Day 2</div>
+                    <div class="day-date" id="currentDayDate">Mon Aug 31</div>
+                    <span class="day-type sat-mon" id="currentDayType">Sat/Mon</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-ring">
+                        <svg>
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#667eea"/>
+                                    <stop offset="100%" stop-color="#764ba2"/>
+                                </linearGradient>
+                            </defs>
+                            <circle class="bg" cx="40" cy="40" r="34"/>
+                            <circle class="progress" cx="40" cy="40" r="34" id="dayProgressRing"/>
+                        </svg>
+                        <div class="progress-value" id="dayProgressValue">0%</div>
+                    </div>
+                    <button class="nav-btn" id="nextDay" onclick="navigateDay(1)">→</button>
+                </div>
+            </div>
+
+            <!-- Tasks Grid -->
+            <div class="tasks-grid" id="tasksGrid"></div>
+
+            <!-- Complete All Button -->
+            <div class="complete-all-container">
+                <button class="complete-all-btn" onclick="completeAllToday()">
+                    <span>✨</span> Complete All Tasks for Today
+                </button>
+            </div>
+        </section>
+
+        <!-- All Days View -->
+        <section id="alldays" class="view-section">
+            <h2 style="margin-bottom: 20px; font-size: 20px;">All Scheduled Days</h2>
+            <div id="allDaysContainer"></div>
+        </section>
+
+        <!-- Progress View -->
+        <section id="progress" class="view-section">
+            <h2 style="margin-bottom: 20px; font-size: 20px;">Overall Progress</h2>
+            <div class="category-breakdown" id="progressCategories"></div>
+            
+            <div class="overview-grid" style="margin-top: 30px;">
+                <div class="overview-card">
+                    <div class="overview-card-content">
+                        <div class="overview-title">Total Study Time</div>
+                        <div class="overview-value" id="totalStudyTime">0h</div>
+                        <div class="overview-subtitle">Across all categories</div>
+                    </div>
+                </div>
+                <div class="overview-card">
+                    <div class="overview-card-content">
+                        <div class="overview-title">Days Completed</div>
+                        <div class="overview-value" id="daysCompleted">0/24</div>
+                        <div class="overview-subtitle">Full day completion</div>
+                    </div>
+                </div>
+                <div class="overview-card">
+                    <div class="overview-card-content">
+                        <div class="overview-title">Average Daily</div>
+                        <div class="overview-value" id="avgDaily">0h</div>
+                        <div class="overview-subtitle">Study hours per day</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Streak Badge -->
+    <div class="streak-container">
+        <div class="streak-badge" onclick="resetStreak()">
+            <span class="streak-fire">🔥</span>
+            <div>
+                <div class="streak-count" id="streakCount">0</div>
+                <div class="streak-label">Day Streak</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Task Title</h3>
+                <div class="modal-time" id="modalTime">00:00–00:00</div>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Close</button>
+                <button class="modal-btn modal-btn-primary" id="modalActionBtn">Mark Complete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Schedule Data from Plan.md
+        const scheduleData = [
+            {
+                day: 1,
+                date: "Aug 30",
+                type: "done",
+                dayType: "Already Done",
+                note: "Day 1 already completed: Circuit1 #1, Phone Repair #1-2",
+                tasks: []
+            },
+            {
+                day: 2,
+                date: "Mon Aug 31",
+                type: "sat-mon",
+                dayType: "Sat/Mon",
+                tasks: [
+                    { time: "06:30–06:45", title: "Wake + AM self-care", category: "self-care", duration: "15min", color: "#818cf8" },
+                    { time: "06:45–07:15", title: "Breakfast", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "07:15–08:30", title: "Commute/prep + podcast", category: "break", duration: "75min", color: "#fbbf24" },
+                    { time: "08:30–12:30", title: "PLC class (IRL)", category: "plc", duration: "4h", color: "#60a5fa" },
+                    { time: "12:30–13:15", title: "Lunch/rest", category: "meal", duration: "45min", color: "#fb923c" },
+                    { time: "13:15–15:30", title: "WATCH: Circuit 1 — Session 2", category: "circuit", duration: "81min", color: "#b185ff" },
+                    { time: "15:30–16:15", title: "NOTES+AI REDRILL: Circuit 1 — Session 2", category: "circuit", duration: "45min", color: "#b185ff" },
+                    { time: "16:15–16:30", title: "Prep / travel to gym", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:30–18:30", title: "GYM", category: "gym", duration: "2h", color: "#34d399" },
+                    { time: "18:30–20:45", title: "WATCH: Eng Math — Session 1", category: "math", duration: "83min", color: "#8b5cf6" },
+                    { time: "20:45–21:30", title: "NOTES+AI REDRILL: Eng Math — Session 1", category: "math", duration: "45min", color: "#8b5cf6" },
+                    { time: "21:30–22:00", title: "Dinner", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "22:00–22:30", title: "PM self-care + wind-down", category: "self-care", duration: "30min", color: "#818cf8" },
+                    { time: "22:30–23:00", title: "REST / free time", category: "break", duration: "30min", color: "#fbbf24" },
+                    { time: "23:00–", title: "Sleep", category: "sleep", duration: "-", color: "#818cf8" }
+                ]
+            },
+            {
+                day: 3,
+                date: "Tue Sep 1",
+                type: "tue-thu",
+                dayType: "Tue/Thu",
+                warning: "past midnight",
+                tasks: [
+                    { time: "06:30–06:45", title: "Wake + AM self-care", category: "self-care", duration: "15min", color: "#818cf8" },
+                    { time: "06:45–07:15", title: "Breakfast", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "07:15–10:15", title: "WATCH: Circuit 1 — Session 3", category: "circuit", duration: "96min", color: "#b185ff" },
+                    { time: "10:15–11:20", title: "NOTES+AI REDRILL: Circuit 1 — Session 3", category: "circuit", duration: "65min", color: "#b185ff" },
+                    { time: "11:20–12:00", title: "REST / free time", category: "break", duration: "40min", color: "#fbbf24" },
+                    { time: "12:00–13:00", title: "Lunch", category: "meal", duration: "60min", color: "#fb923c" },
+                    { time: "13:00–15:15", title: "WATCH: Eng Math — Session 2", category: "math", duration: "80min", color: "#8b5cf6" },
+                    { time: "15:15–16:00", title: "NOTES+AI REDRILL: Eng Math — Session 2", category: "math", duration: "45min", color: "#8b5cf6" },
+                    { time: "16:00–16:15", title: "REST / free time", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:15–16:30", title: "Prep / travel to gym", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:30–18:30", title: "GYM", category: "gym", duration: "2h", color: "#34d399" },
+                    { time: "18:30–20:30", title: "Phone Repair class (IRL)", category: "repair", duration: "2h", color: "#f472b6" },
+                    { time: "20:30–22:00", title: "WATCH: Circuit 1 — Session 4", category: "circuit", duration: "60min", color: "#b185ff" },
+                    { time: "22:00–22:30", title: "NOTES+AI REDRILL: Circuit 1 — Session 4", category: "circuit", duration: "30min", color: "#b185ff" },
+                    { time: "22:30–23:00", title: "Dinner", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "23:00–23:30", title: "PM self-care + wind-down", category: "self-care", duration: "30min", color: "#818cf8" },
+                    { time: "23:30–00:00", title: "REST / free time", category: "break", duration: "30min", color: "#fbbf24" },
+                    { time: "00:00–", title: "Sleep", category: "sleep", duration: "-", color: "#818cf8" }
+                ]
+            },
+            {
+                day: 4,
+                date: "Wed Sep 2",
+                type: "wed-fri",
+                dayType: "Wed/Fri",
+                tasks: [
+                    { time: "06:30–06:45", title: "Wake + AM self-care", category: "self-care", duration: "15min", color: "#818cf8" },
+                    { time: "06:45–07:15", title: "Breakfast", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "07:15–09:30", title: "WATCH: Eng Math — Session 3", category: "math", duration: "79min", color: "#8b5cf6" },
+                    { time: "09:30–10:15", title: "NOTES+AI REDRILL: Eng Math — Session 3", category: "math", duration: "45min", color: "#8b5cf6" },
+                    { time: "10:15–12:00", title: "REST / free time", category: "break", duration: "105min", color: "#fbbf24" },
+                    { time: "12:00–13:00", title: "Lunch", category: "meal", duration: "60min", color: "#fb923c" },
+                    { time: "13:00–15:15", title: "WATCH: Circuit 1 — Session 5", category: "circuit", duration: "77min", color: "#b185ff" },
+                    { time: "15:15–16:00", title: "NOTES+AI REDRILL: Circuit 1 — Session 5", category: "circuit", duration: "45min", color: "#b185ff" },
+                    { time: "16:00–16:15", title: "REST / free time", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:15–16:30", title: "Prep / travel to gym", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:30–18:30", title: "GYM", category: "gym", duration: "2h", color: "#34d399" },
+                    { time: "18:30–18:53", title: "WATCH: Eng Math — Session 4", category: "math", duration: "23min", color: "#8b5cf6" },
+                    { time: "18:53–19:03", title: "NOTES+AI REDRILL: Eng Math — Session 4", category: "math", duration: "10min", color: "#8b5cf6" },
+                    { time: "19:03–19:13", title: "Short break", category: "break", duration: "10min", color: "#fbbf24" },
+                    { time: "19:13–21:28", title: "WATCH: Circuit 1 — Session 6", category: "circuit", duration: "81min", color: "#b185ff" },
+                    { time: "21:28–22:13", title: "NOTES+AI REDRILL: Circuit 1 — Session 6", category: "circuit", duration: "45min", color: "#b185ff" },
+                    { time: "22:13–22:43", title: "Dinner", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "22:43–23:13", title: "Self-care learning session", category: "self-care", duration: "30min", color: "#818cf8" },
+                    { time: "23:13–23:58", title: "REST / podcast / free time", category: "break", duration: "45min", color: "#fbbf24" },
+                    { time: "23:58–", title: "Sleep", category: "sleep", duration: "-", color: "#818cf8" }
+                ]
+            },
+            {
+                day: 5,
+                date: "Thu Sep 3",
+                type: "tue-thu",
+                dayType: "Tue/Thu",
+                tasks: [
+                    { time: "06:30–06:45", title: "Wake + AM self-care", category: "self-care", duration: "15min", color: "#818cf8" },
+                    { time: "06:45–07:15", title: "Breakfast", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "07:15–09:30", title: "WATCH: Eng Math — Session 5", category: "math", duration: "84min", color: "#8b5cf6" },
+                    { time: "09:30–10:15", title: "NOTES+AI REDRILL: Eng Math — Session 5", category: "math", duration: "45min", color: "#8b5cf6" },
+                    { time: "10:15–12:00", title: "REST / free time", category: "break", duration: "105min", color: "#fbbf24" },
+                    { time: "12:00–13:00", title: "Lunch", category: "meal", duration: "60min", color: "#fb923c" },
+                    { time: "13:00–15:15", title: "WATCH: Circuit 1 — Session 7", category: "circuit", duration: "64min", color: "#b185ff" },
+                    { time: "15:15–16:00", title: "NOTES+AI REDRILL: Circuit 1 — Session 7", category: "circuit", duration: "45min", color: "#b185ff" },
+                    { time: "16:00–16:15", title: "REST / free time", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:15–16:30", title: "Prep / travel to gym", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:30–18:30", title: "GYM", category: "gym", duration: "2h", color: "#34d399" },
+                    { time: "18:30–20:30", title: "Phone Repair class (IRL)", category: "repair", duration: "2h", color: "#f472b6" },
+                    { time: "20:30–22:00", title: "WATCH: Phone Repair — Video 3", category: "repair", duration: "35min", color: "#f472b6" },
+                    { time: "22:00–22:20", title: "Notes/practice: Phone Repair — Video 3", category: "repair", duration: "20min", color: "#f472b6" },
+                    { time: "22:20–22:50", title: "Dinner", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "22:50–23:20", title: "PM self-care + wind-down", category: "self-care", duration: "30min", color: "#818cf8" },
+                    { time: "23:20–23:50", title: "REST / free time", category: "break", duration: "30min", color: "#fbbf24" },
+                    { time: "23:50–", title: "Sleep", category: "sleep", duration: "-", color: "#818cf8" }
+                ]
+            },
+            {
+                day: 6,
+                date: "Fri Sep 4",
+                type: "wed-fri",
+                dayType: "Wed/Fri",
+                tasks: [
+                    { time: "06:30–06:45", title: "Wake + AM self-care", category: "self-care", duration: "15min", color: "#818cf8" },
+                    { time: "06:45–07:15", title: "Breakfast", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "07:15–09:30", title: "WATCH: Eng Math — Session 6", category: "math", duration: "72min", color: "#8b5cf6" },
+                    { time: "09:30–10:15", title: "NOTES+AI REDRILL: Eng Math — Session 6", category: "math", duration: "45min", color: "#8b5cf6" },
+                    { time: "10:15–12:00", title: "REST / free time", category: "break", duration: "105min", color: "#fbbf24" },
+                    { time: "12:00–13:00", title: "Lunch", category: "meal", duration: "60min", color: "#fb923c" },
+                    { time: "13:00–15:15", title: "WATCH: Circuit 1 — Session 8", category: "circuit", duration: "75min", color: "#b185ff" },
+                    { time: "15:15–16:00", title: "NOTES+AI REDRILL: Circuit 1 — Session 8", category: "circuit", duration: "45min", color: "#b185ff" },
+                    { time: "16:00–16:15", title: "REST / free time", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:15–16:30", title: "Prep / travel to gym", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:30–18:30", title: "GYM", category: "gym", duration: "2h", color: "#34d399" },
+                    { time: "18:30–20:45", title: "WATCH: Eng Math — Session 7", category: "math", duration: "71min", color: "#8b5cf6" },
+                    { time: "20:45–21:30", title: "NOTES+AI REDRILL: Eng Math — Session 7", category: "math", duration: "45min", color: "#8b5cf6" },
+                    { time: "21:30–22:00", title: "Dinner", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "22:00–22:30", title: "Self-care learning session", category: "self-care", duration: "30min", color: "#818cf8" },
+                    { time: "22:30–23:15", title: "REST / podcast / free time", category: "break", duration: "45min", color: "#fbbf24" },
+                    { time: "23:15–", title: "Sleep", category: "sleep", duration: "-", color: "#818cf8" }
+                ]
+            },
+            {
+                day: 7,
+                date: "Sat Sep 5",
+                type: "sat-mon",
+                dayType: "Sat/Mon",
+                tasks: [
+                    { time: "06:30–06:45", title: "Wake + AM self-care", category: "self-care", duration: "15min", color: "#818cf8" },
+                    { time: "06:45–07:15", title: "Breakfast", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "07:15–08:30", title: "Commute/prep + podcast", category: "break", duration: "75min", color: "#fbbf24" },
+                    { time: "08:30–12:30", title: "PLC class (IRL)", category: "plc", duration: "4h", color: "#60a5fa" },
+                    { time: "12:30–13:15", title: "Lunch/rest", category: "meal", duration: "45min", color: "#fb923c" },
+                    { time: "13:15–15:30", title: "WATCH: Circuit 1 — Session 9", category: "circuit", duration: "76min", color: "#b185ff" },
+                    { time: "15:30–16:15", title: "NOTES+AI REDRILL: Circuit 1 — Session 9", category: "circuit", duration: "45min", color: "#b185ff" },
+                    { time: "16:15–16:30", title: "Prep / travel to gym", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:30–18:30", title: "GYM", category: "gym", duration: "2h", color: "#34d399" },
+                    { time: "18:30–20:45", title: "WATCH: Eng Math — Session 8", category: "math", duration: "81min", color: "#8b5cf6" },
+                    { time: "20:45–21:30", title: "NOTES+AI REDRILL: Eng Math — Session 8", category: "math", duration: "45min", color: "#8b5cf6" },
+                    { time: "21:30–22:00", title: "Dinner", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "22:00–22:30", title: "PM self-care + wind-down", category: "self-care", duration: "30min", color: "#818cf8" },
+                    { time: "22:30–23:00", title: "REST / free time", category: "break", duration: "30min", color: "#fbbf24" },
+                    { time: "23:00–", title: "Sleep", category: "sleep", duration: "-", color: "#818cf8" }
+                ]
+            },
+            {
+                day: 8,
+                date: "Sun Sep 6",
+                type: "sun",
+                dayType: "Sun — Coursework Free",
+                tasks: [
+                    { time: "06:00–06:15", title: "Wake + AM self-care", category: "self-care", duration: "15min", color: "#818cf8" },
+                    { time: "06:15–06:45", title: "Breakfast", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "06:45–08:30", title: "Commute/prep + podcast", category: "break", duration: "105min", color: "#fbbf24" },
+                    { time: "08:30–12:30", title: "PLC class (IRL)", category: "plc", duration: "4h", color: "#60a5fa" },
+                    { time: "12:30–13:15", title: "Lunch/rest", category: "meal", duration: "45min", color: "#fb923c" },
+                    { time: "13:15–16:15", title: "REST / free time", category: "break", duration: "3h", color: "#fbbf24" },
+                    { time: "16:15–16:30", title: "Prep / travel to gym", category: "break", duration: "15min", color: "#fbbf24" },
+                    { time: "16:30–18:30", title: "GYM", category: "gym", duration: "2h", color: "#34d399" },
+                    { time: "18:30–20:30", title: "Phone Repair class (IRL)", category: "repair", duration: "2h", color: "#f472b6" },
+                    { time: "20:30–21:00", title: "Dinner", category: "meal", duration: "30min", color: "#fb923c" },
+                    { time: "21:00–21:30", title: "PM self-care + wind-down", category: "self-care", duration: "30min", color: "#818cf8" },
+                    { time: "21:30–22:00", title: "REST / free time", category: "break", duration: "30min", color: "#fbbf24" },
+                    { time: "22:00–", title: "Sleep", category: "sleep", duration: "-", color: "#818cf8" }
+                ]
+            }
+        ];
+
+        // State Management
+        let currentDayIndex = 1; // Start from Day 2
+        let currentView = 'overview';
+        let taskStates = JSON.parse(localStorage.getItem('taskStates')) || {};
+        let streak = parseInt(localStorage.getItem('streak')) || 0;
+        let lastCompletionDate = localStorage.getItem('lastCompletionDate') || null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            updateStats();
+            renderCurrentDay();
+            renderOverview();
+            renderAllDays();
+            renderProgress();
+            setupNavigation();
+            checkStreak();
+        });
+
+        // Create Particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Setup Navigation
+        function setupNavigation() {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+                    
+                    tab.classList.add('active');
+                    document.getElementById(tab.dataset.view).classList.add('active');
+                    currentView = tab.dataset.view;
+                });
+            });
+        }
+
+        // Render Current Day
+        function renderCurrentDay() {
+            const dayData = scheduleData[currentDayIndex];
+            if (!dayData) return;
+
+            document.getElementById('currentDayTitle').textContent = `Day ${dayData.day}`;
+            document.getElementById('currentDayDate').textContent = dayData.date;
+            document.getElementById('currentDayType').textContent = dayData.dayType;
+            document.getElementById('currentDayType').className = `day-type ${dayData.type}`;
+
+            const tasksGrid = document.getElementById('tasksGrid');
+            tasksGrid.innerHTML = '';
+
+            if (dayData.warning) {
+                const warning = document.createElement('div');
+                warning.style.cssText = 'background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 12px; padding: 15px; margin-bottom: 20px; color: #fbbf24; display: flex; align-items: center; gap: 10px;';
+                warning.innerHTML = '<span>⚠️</span> This day extends past midnight';
+                tasksGrid.appendChild(warning);
+            }
+
+            dayData.tasks.forEach((task, index) => {
+                const taskId = `day${dayData.day}-task${index}`;
+                const isCompleted = taskStates[taskId] || false;
+
+                const card = document.createElement('div');
+                card.className = `task-card ${isCompleted ? 'completed' : ''} fade-in`;
+                card.style.setProperty('--task-color', task.color);
+                card.style.setProperty('--task-glow', task.color + '66');
+                card.onclick = (e) => {
+                    if (!e.target.closest('.task-check') && !e.target.closest('.action-btn')) {
+                        openModal(task, taskId);
+                    }
+                };
+
+                const categoryIcons = {
+                    circuit: '⚡', math: '📐', repair: '📱', gym: '💪', 
+                    plc: '🏭', break: '☕', meal: '🍽️', sleep: '😴', 'self-care': '🧘'
+                };
+
+                card.innerHTML = `
+                    <div class="task-check" onclick="toggleTask('${taskId}', this)" style="--task-color: ${task.color}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="task-time">${task.time}</div>
+                    <div class="task-content">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-meta">
+                            <span class="task-category" style="color: ${task.color}">
+                                <span>${categoryIcons[task.category] || '📌'}</span>
+                                ${task.category}
+                            </span>
+                            <span class="task-duration">⏱️ ${task.duration}</span>
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button class="action-btn" onclick="openModal(task, '${taskId}')" title="View Details">👁️</button>
+                    </div>
+                `;
+
+                tasksGrid.appendChild(card);
+            });
+
+            updateDayProgress(dayData);
+            updateOverviewForDay(dayData);
+        }
+
+        // Toggle Task
+        function toggleTask(taskId, checkbox) {
+            taskStates[taskId] = !taskStates[taskId];
+            localStorage.setItem('taskStates', JSON.stringify(taskStates));
+            
+            checkbox.parentElement.classList.toggle('completed', taskStates[taskId]);
+            
+            if (taskStates[taskId]) {
+                createConfetti(checkbox);
+            }
+            
+            updateStats();
+            updateDayProgress(scheduleData[currentDayIndex]);
+        }
+
+        // Complete All Today
+        function completeAllToday() {
+            const dayData = scheduleData[currentDayIndex];
+            dayData.tasks.forEach((_, index) => {
+                const taskId = `day${dayData.day}-task${index}`;
+                taskStates[taskId] = true;
+            });
+            
+            localStorage.setItem('taskStates', JSON.stringify(taskStates));
+            
+            // Update UI
+            document.querySelectorAll('.task-card').forEach(card => {
+                card.classList.add('completed');
+                const checkSvg = card.querySelector('.task-check svg');
+                if (checkSvg) {
+                    checkSvg.style.opacity = '1';
+                    checkSvg.style.transform = 'scale(1)';
+                }
+            });
+
+            createMassiveConfetti();
+            updateStats();
+            updateDayProgress(dayData);
+            
+            // Update streak
+            const today = new Date().toDateString();
+            if (lastCompletionDate !== today) {
+                streak++;
+                localStorage.setItem('streak', streak);
+                localStorage.setItem('lastCompletionDate', today);
+                document.getElementById('streakCount').textContent = streak;
+            }
+        }
+
+        // Navigate Day
+        function navigateDay(direction) {
+            const newIndex = currentDayIndex + direction;
+            if (newIndex >= 0 && newIndex < scheduleData.length) {
+                currentDayIndex = newIndex;
+                renderCurrentDay();
+            }
+        }
+
+        // Update Day Progress
+        function updateDayProgress(dayData) {
+            const totalTasks = dayData.tasks.length;
+            let completedTasks = 0;
+            
+            dayData.tasks.forEach((_, index) => {
+                const taskId = `day${dayData.day}-task${index}`;
+                if (taskStates[taskId]) completedTasks++;
+            });
+
+            const percentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            
+            document.getElementById('dayProgressValue').textContent = `${percentage}%`;
+            
+            const circle = document.getElementById('dayProgressRing');
+            const radius = 34;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (percentage / 100) * circumference;
+            circle.style.strokeDasharray = circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        // Update Stats
+        function updateStats() {
+            let totalTasks = 0;
+            let completedTasks = 0;
+
+            scheduleData.forEach(day => {
+                day.tasks.forEach((_, index) => {
+                    totalTasks++;
+                    const taskId = `day${day.day}-task${index}`;
+                    if (taskStates[taskId]) completedTasks++;
+                });
+            });
+
+            const rate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('completedTasks').textContent = completedTasks;
+            document.getElementById('completionRate').textContent = `${rate}%`;
+            document.getElementById('streakCount').textContent = streak;
+        }
+
+        // Render Overview
+        function renderOverview() {
+            document.getElementById('overviewDays').textContent = scheduleData.length;
+            document.getElementById('overviewCurrentDay').textContent = currentDayIndex + 1;
+            
+            // Category breakdown
+            const categories = {};
+            scheduleData.forEach(day => {
+                day.tasks.forEach(task => {
+                    if (!categories[task.category]) {
+                        categories[task.category] = { total: 0, completed: 0, color: task.color };
+                    }
+                    categories[task.category].total++;
+                    const taskId = `day${day.day}-task${day.tasks.indexOf(task)}`;
+                    if (taskStates[taskId]) categories[task.category].completed++;
+                });
+            });
+
+            const container = document.getElementById('overviewCategories');
+            container.innerHTML = '';
+
+            const categoryNames = {
+                circuit: 'Circuit Analysis', math: 'Engineering Math', repair: 'Phone Repair',
+                gym: 'Gym Workout', plc: 'PLC Class', break: 'Breaks', meal: 'Meals',
+                sleep: 'Sleep', 'self-care': 'Self Care'
+            };
+
+            const categoryIcons = {
+                circuit: '⚡', math: '📐', repair: '📱', gym: '💪',
+                plc: '🏭', break: '☕', meal: '🍽️', sleep: '😴', 'self-care': '🧘'
+            };
+
+            Object.entries(categories).forEach(([cat, data]) => {
+                const percentage = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
+                
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.style.setProperty('--cat-color', data.color);
+                card.innerHTML = `
+                    <div class="category-header">
+                        <div class="category-icon">${categoryIcons[cat] || '📌'}</div>
+                        <div class="category-name">${categoryNames[cat] || cat}</div>
+                    </div>
+                    <div class="category-progress">
+                        <div class="category-progress-bar" style="width: ${percentage}%; background: ${data.color}"></div>
+                    </div>
+                    <div class="category-stats">
+                        <span>${data.completed}/${data.total} tasks</span>
+                        <span>${percentage}%</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Update Overview for Current Day
+        function updateOverviewForDay(dayData) {
+            document.getElementById('overviewTasksToday').textContent = dayData.tasks.length;
+            
+            // Calculate study hours
+            let studyMinutes = 0;
+            dayData.tasks.forEach(task => {
+                if (['circuit', 'math', 'repair', 'plc'].includes(task.category)) {
+                    const mins = parseInt(task.duration) || 0;
+                    studyMinutes += mins;
+                }
+            });
+            
+            const hours = (studyMinutes / 60).toFixed(1);
+            document.getElementById('overviewStudyHours').textContent = `${hours}h`;
+        }
+
+        // Render All Days
+        function renderAllDays() {
+            const container = document.getElementById('allDaysContainer');
+            container.innerHTML = '';
+
+            scheduleData.forEach((day, dayIndex) => {
+                if (day.tasks.length === 0) return;
+
+                const daySection = document.createElement('div');
+                daySection.style.cssText = 'margin-bottom: 30px; padding: 20px; background: var(--bg-glass); backdrop-filter: blur(20px); border: 1px solid var(--border-glass); border-radius: 20px;';
+                
+                let completedCount = 0;
+                day.tasks.forEach((_, index) => {
+                    const taskId = `day${day.day}-task${index}`;
+                    if (taskStates[taskId]) completedCount++;
+                });
+                
+                const percentage = day.tasks.length > 0 ? Math.round((completedCount / day.tasks.length) * 100) : 0;
+
+                daySection.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div>
+                            <h3 style="font-size: 18px; margin-bottom: 5px;">Day ${day.day} — ${day.date}</h3>
+                            <span class="day-type ${day.type}">${day.dayType}</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 24px; font-weight: 700; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${percentage}%</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">${completedCount}/${day.tasks.length} tasks</div>
+                        </div>
+                    </div>
+                    <div class="tasks-grid">
+                        ${day.tasks.map((task, index) => {
+                            const taskId = `day${day.day}-task${index}`;
+                            const isCompleted = taskStates[taskId] || false;
+                            return `
+                                <div class="task-card ${isCompleted ? 'completed' : ''}" style="--task-color: ${task.color}; --task-glow: ${task.color}66;" onclick="openModal({...task, day: ${day.day}}, '${taskId}')">
+                                    <div class="task-check" onclick="event.stopPropagation(); toggleTask('${taskId}', this)" style="--task-color: ${task.color}">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="task-time">${task.time}</div>
+                                    <div class="task-content">
+                                        <div class="task-title">${task.title}</div>
+                                        <div class="task-meta">
+                                            <span class="task-category" style="color: ${task.color}">📌 ${task.category}</span>
+                                            <span class="task-duration">⏱️ ${task.duration}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+
+                container.appendChild(daySection);
+            });
+        }
+
+        // Render Progress
+        function renderProgress() {
+            const categories = {};
+            let totalStudyMinutes = 0;
+
+            scheduleData.forEach(day => {
+                day.tasks.forEach((task, index) => {
+                    if (!categories[task.category]) {
+                        categories[task.category] = { total: 0, completed: 0, color: task.color };
+                    }
+                    categories[task.category].total++;
+                    
+                    const taskId = `day${day.day}-task${index}`;
+                    if (taskStates[taskId]) {
+                        categories[task.category].completed++;
+                    }
+
+                    if (['circuit', 'math', 'repair', 'plc'].includes(task.category)) {
+                        const mins = parseInt(task.duration) || 0;
+                        totalStudyMinutes += mins;
+                    }
+                });
+            });
+
+            const container = document.getElementById('progressCategories');
+            container.innerHTML = '';
+
+            const categoryNames = {
+                circuit: 'Circuit Analysis', math: 'Engineering Math', repair: 'Phone Repair',
+                gym: 'Gym Workout', plc: 'PLC Class'
+            };
+
+            const categoryIcons = {
+                circuit: '⚡', math: '📐', repair: '📱', gym: '💪', plc: '🏭'
+            };
+
+            Object.entries(categories).forEach(([cat, data]) => {
+                if (!['break', 'meal', 'sleep', 'self-care'].includes(cat)) {
+                    const percentage = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
+                    
+                    const card = document.createElement('div');
+                    card.className = 'category-card';
+                    card.style.setProperty('--cat-color', data.color);
+                    card.innerHTML = `
+                        <div class="category-header">
+                            <div class="category-icon">${categoryIcons[cat] || '📌'}</div>
+                            <div class="category-name">${categoryNames[cat] || cat}</div>
+                        </div>
+                        <div class="category-progress">
+                            <div class="category-progress-bar" style="width: ${percentage}%; background: ${data.color}"></div>
+                        </div>
+                        <div class="category-stats">
+                            <span>${data.completed}/${data.total} tasks</span>
+                            <span>${percentage}%</span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+
+            // Update stats
+            const totalHours = (totalStudyMinutes / 60).toFixed(1);
+            document.getElementById('totalStudyTime').textContent = `${totalHours}h`;
+            
+            let daysCompleted = 0;
+            scheduleData.forEach(day => {
+                const allCompleted = day.tasks.every((_, index) => {
+                    const taskId = `day${day.day}-task${index}`;
+                    return taskStates[taskId];
+                });
+                if (allCompleted && day.tasks.length > 0) daysCompleted++;
+            });
+            
+            document.getElementById('daysCompleted').textContent = `${daysCompleted}/${scheduleData.length}`;
+            document.getElementById('avgDaily').textContent = `${(totalHours / scheduleData.length).toFixed(1)}h`;
+        }
+
+        // Modal Functions
+        function openModal(task, taskId) {
+            const modal = document.getElementById('modalOverlay');
+            document.getElementById('modalTitle').textContent = task.title;
+            document.getElementById('modalTime').textContent = task.time;
+            
+            const categoryIcons = {
+                circuit: '⚡', math: '📐', repair: '📱', gym: '💪',
+                plc: '🏭', break: '☕', meal: '🍽️', sleep: '😴', 'self-care': '🧘'
+            };
+
+            document.getElementById('modalBody').innerHTML = `
+                <div class="modal-detail">
+                    <div class="modal-detail-icon" style="color: ${task.color}">${categoryIcons[task.category] || '📌'}</div>
+                    <div class="modal-detail-content">
+                        <h4>Category</h4>
+                        <p>${task.category}</p>
+                    </div>
+                </div>
+                <div class="modal-detail">
+                    <div class="modal-detail-icon" style="color: ${task.color}">⏱️</div>
+                    <div class="modal-detail-content">
+                        <h4>Duration</h4>
+                        <p>${task.duration}</p>
+                    </div>
+                </div>
+                ${task.day ? `<div class="modal-detail">
+                    <div class="modal-detail-icon" style="color: ${task.color}">📅</div>
+                    <div class="modal-detail-content">
+                        <h4>Day</h4>
+                        <p>Day ${task.day}</p>
+                    </div>
+                </div>` : ''}
+            `;
+
+            const actionBtn = document.getElementById('modalActionBtn');
+            actionBtn.textContent = taskStates[taskId] ? '✓ Completed' : 'Mark Complete';
+            actionBtn.onclick = () => {
+                if (!taskStates[taskId]) {
+                    toggleTask(taskId, document.querySelector(`[onclick*="${taskId}"]`));
+                }
+                closeModal();
+            };
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // Confetti Effects
+        function createConfetti(element) {
+            const rect = element.getBoundingClientRect();
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe'];
+            
+            for (let i = 0; i < 20; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = (rect.left + rect.width / 2) + 'px';
+                confetti.style.top = (rect.top + rect.height / 2) + 'px';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        function createMassiveConfetti() {
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe'];
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = (Math.random() * 100) + '%';
+                    confetti.style.top = '-10px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = (8 + Math.random() * 8) + 'px';
+                    confetti.style.height = confetti.style.width;
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // Streak Management
+        function checkStreak() {
+            const today = new Date().toDateString();
+            if (lastCompletionDate !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (lastCompletionDate !== yesterday.toDateString()) {
+                    streak = 0;
+                    localStorage.setItem('streak', 0);
+                }
+            }
+            document.getElementById('streakCount').textContent = streak;
+        }
+
+        function resetStreak() {
+            alert(`🔥 Current Streak: ${streak} days\n\nKeep completing your daily tasks to maintain your streak!`);
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') navigateDay(-1);
+            if (e.key === 'ArrowRight') navigateDay(1);
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
